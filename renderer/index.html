@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' http://127.0.0.1:* https: blob: data:; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: http://127.0.0.1:*; style-src 'self' 'unsafe-inline'; img-src * data: blob:; media-src * data: blob: http://127.0.0.1:*; connect-src * http://127.0.0.1:*; font-src * data:; worker-src blob: http://127.0.0.1:*;" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VortexCut Studio</title>
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+  <div id="app">
+    <header id="topbar">
+      <div class="brand"><span class="brand-mark">◆</span> VORTEX<span class="accent">CUT</span></div>
+      <div class="project-meta">
+        <input id="projectName" value="Sem título" spellcheck="false" title="Nome do projeto" />
+        <span id="dirtyDot" class="dirty-dot" title="Alterações não salvas"></span>
+        <span id="statsBadge" class="stats-badge">—</span>
+      </div>
+      <div class="top-actions">
+        <button class="btn ghost" id="btnNew" title="Novo projeto (Ctrl+N)">Novo</button>
+        <button class="btn ghost" id="btnOpen" title="Abrir projeto (Ctrl+O)">Abrir</button>
+        <button class="btn ghost" id="btnSave" title="Salvar (Ctrl+S)">Salvar</button>
+        <span class="divider"></span>
+        <button class="btn icon" id="btnUndo" title="Desfazer (Ctrl+Z)">↶</button>
+        <button class="btn icon" id="btnRedo" title="Refazer (Ctrl+Y)">↷</button>
+        <span class="divider"></span>
+        <button class="btn" id="btnAiVideo" title="Gerar vídeo com IA local a partir do playhead">✨ IA Vídeo</button>
+        <button class="btn" id="btnRecord" title="Gravar câmera/tela (R)">● Gravar</button>
+        <button class="btn primary" id="btnExport" title="Exportar (Ctrl+E)">Exportar</button>
+        <button class="btn icon" id="btnSettings" title="Configurações">⚙</button>
+        <button class="btn icon" id="btnHelp" title="Atalhos e ajuda (?)">?</button>
+      </div>
+    </header>
+
+    <main id="workspace">
+      <aside id="leftPanel" class="panel">
+        <nav class="tabbar" id="leftTabs">
+          <button class="tab active" data-tab="media">Mídia</button>
+          <button class="tab" data-tab="effects">Efeitos</button>
+          <button class="tab" data-tab="texts">Textos</button>
+          <button class="tab" data-tab="search">Buscar</button>
+          <button class="tab" data-tab="tracking" style="display:none" aria-hidden="true">Rastreio</button>
+        </nav>
+        <div class="panel-body">
+          <section class="pane active" id="pane-media">
+            <div class="row gap">
+              <button class="btn primary grow" id="btnImport">＋ Importar mídia</button>
+              <button class="btn icon" id="btnCleanCache" title="Limpar cache não usado">🧹</button>
+            </div>
+            <div class="row gap mt8">
+              <input id="mediaSearch" class="input grow" placeholder="Filtrar biblioteca..." />
+              <select id="mediaFilter" class="input compact">
+                <option value="all">Todos</option>
+                <option value="video">Vídeos</option>
+                <option value="image">Imagens</option>
+                <option value="audio">Áudios</option>
+                <option value="downloaded">Meus baixados</option>
+                <option value="used">Usados</option>
+                <option value="unused">Não usados</option>
+              </select>
+            </div>
+            <div id="mediaCount" class="hint mt8">0 itens</div>
+            <div id="mediaBulkBar" class="media-bulk">
+              <button class="btn tiny ghost" id="btnMediaSelectAll">Selecionar todos</button>
+              <span id="mediaBulkCount" class="hint grow"></span>
+              <button class="btn tiny" id="btnMediaMute" title="Silenciar áudio das mídias selecionadas">🔇 Silenciar</button>
+              <button class="btn tiny danger" id="btnMediaDelete" title="Excluir mídias selecionadas">Excluir</button>
+              <button class="btn tiny ghost" id="btnMediaClear" title="Limpar seleção">Limpar</button>
+            </div>
+            <div id="mediaGrid" class="media-grid"></div>
+          </section>
+
+          <section class="pane" id="pane-effects">
+            <div class="row gap">
+              <input id="effectSearch" class="input grow" placeholder="Buscar efeito..." />
+              <button class="btn primary" id="btnCreateEffect" title="Criar efeito com IA / código">＋ Criar</button>
+            </div>
+            <div id="effectCats" class="chips mt8"></div>
+            <div id="effectErrors" class="errors"></div>
+            <div id="effectList" class="effect-list"></div>
+            <div class="row gap mt12">
+              <button class="btn ghost grow" id="btnOpenEffectsFolder">Abrir pasta de efeitos</button>
+              <button class="btn ghost" id="btnEffectDocs">API</button>
+            </div>
+          </section>
+
+          <section class="pane" id="pane-texts">
+            <div class="row gap">
+              <button class="btn primary grow" id="btnCreateText">＋ Criar texto/template</button>
+            </div>
+            <div id="textList" class="text-list mt8"></div>
+            <p class="hint mt8">Clique para adicionar no playhead. Arraste para a timeline.</p>
+          </section>
+
+          <section class="pane" id="pane-search">
+            <div class="tabbar sub" id="searchProviderTabs">
+              <button class="tab active" data-provider="pexels-video">Vídeos</button>
+              <button class="tab" data-provider="pexels-photo">Fotos</button>
+              <button class="tab" data-provider="freesound">Áudio</button>
+              <button class="tab" data-provider="giphy">GIFs</button>
+            </div>
+            <div class="row gap mt8">
+              <input id="searchInput" class="input grow" placeholder="Pesquisar..." />
+              <button class="btn primary" id="btnSearch">Buscar</button>
+            </div>
+            <div id="searchStatus" class="hint mt8"></div>
+            <div class="row gap mt8"><button class="btn tiny ghost" id="btnMyDownloads" title="Mídias baixadas ficam salvas na biblioteca">📥 Meus baixados</button></div>
+            <div id="searchResults" class="search-grid"></div>
+            <div class="row center mt8"><button class="btn ghost" id="searchMore" style="display:none">Carregar mais</button></div>
+            <div id="giphyInfo" class="hint mt8"></div>
+          </section>
+
+          <section class="pane" id="pane-tracking">
+            <div class="hint">Rosto, mãos e pose pelo <b>MediaPipe</b>; fundo/pessoa pelo <b>ImageSegmenter selfie</b>; a rotação 3D da cabeça vem do <b>Jeeliz</b> (com a matriz 3D do MediaPipe como reserva).</div>
+            <label class="field mt8"><span>Mídia</span><select id="trackMedia" class="input"></select></label>
+            <div class="row gap">
+              <label class="field grow"><span>Início (s)</span><input id="trackStart" class="input" type="number" step="0.1" value="0" /></label>
+              <label class="field grow"><span>Fim (s)</span><input id="trackEnd" class="input" type="number" step="0.1" value="5" /></label>
+            </div>
+            <div class="row gap mt8">
+              <button class="btn primary grow" id="btnAnalyze">Detectar rostos</button>
+              <button class="btn ghost" id="btnCancelTrack">Cancelar</button>
+            </div>
+            <button class="btn ghost tiny mt8" id="btnResetTrack" title="Apaga o catálogo de rostos em memória e em disco para refazer a detecção">↺ Limpar cache de rostos deste vídeo</button>
+            <div class="progress mt8" id="trackProgressWrap" style="display:none"><div id="trackProgress"></div></div>
+            <div id="trackInfo" class="hint mt8"></div>
+            <div id="trackLabels" class="track-labels"></div>
+            <div class="row gap mt8 wrap">
+              <button class="btn tiny" id="btnSegClip" title="Liga a remoção de fundo (pessoa) pelo ImageSegmenter no clipe de vídeo selecionado">Recortar fundo (pessoa)</button>
+            </div>
+            <div class="row gap mt8">
+              <button class="btn grow" id="btnPreviewTracking">Testar detecção</button>
+              <button class="btn primary grow" id="btnApplyTracking">Usar no efeito</button>
+            </div>
+            <div id="bonesBox" class="mt8">
+              <div class="divider-line"></div>
+              <div class="hint">Prender mídia na pose (MediaPipe Pose)</div>
+              <div class="row gap">
+                <select id="boneAnchor" class="input compact"></select>
+                <select id="boneMedia" class="input compact grow"></select>
+              </div>
+              <div class="row gap mt8">
+                <button class="btn tiny" id="btnAttach">Prender mídia no osso</button>
+              </div>
+            </div>
+            <div class="divider-line"></div>
+            <div class="hint">Aplicar no efeito selecionado (ao vivo):</div>
+            <div class="row gap mt8 wrap">
+              <button class="btn ghost" data-live-detector="face">Rosto</button>
+              <button class="btn ghost" data-live-detector="hand">Mão</button>
+              <button class="btn ghost" data-live-detector="pose">Pose</button>
+              <button class="btn ghost" data-live-detector="skin">Pele</button>
+            </div>
+          </section>
+        </div>
+      </aside>
+
+      <section id="center">
+        <div class="viewer-tabs">
+          <button class="vtab active" data-viewer="program">Programa</button>
+          <span class="grow"></span>
+          <span id="viewerInfo" class="hint"></span>
+        </div>
+        <div id="viewerWrap">
+          <div id="previewStage" class="stage">
+            <canvas id="previewCanvas"></canvas>
+            <canvas id="overlayCanvas"></canvas>
+            <div id="dropHint" class="drop-hint">Arraste mídia, efeitos ou textos para a timeline</div>
+          </div>
+          <div id="sourceStage" class="stage hidden">
+            <video id="sourceVideo" playsinline></video>
+            <img id="sourceImage" alt="" />
+            <audio id="sourceAudio"></audio>
+            <div id="sourceEmpty" class="source-empty">Clique em uma mídia da biblioteca para abrir o monitor de origem</div>
+            <div id="sourceControls" class="source-controls hidden">
+              <div class="row gap wrap">
+                <button class="btn small" id="srcMarkIn" title="Marcar início (I)">[ Início</button>
+                <button class="btn small" id="srcMarkOut" title="Marcar fim (O)">Fim ]</button>
+                <span id="srcRangeLabel" class="hint">0:00 → 0:00</span>
+                <span class="grow"></span>
+                <button class="btn small primary" id="srcAddRange">＋ Adicionar intervalo</button>
+                <button class="btn small ghost" id="srcDragRange" draggable="true" title="Arraste o intervalo marcado para a timeline">⠿ Arrastar marcado</button>
+                <button class="btn small ghost" id="srcClear">Limpar</button>
+              </div>
+              <div id="srcRangeBar"></div>
+              <div class="row gap"><span id="srcTime" class="hint mono">0:00.0</span><span class="grow"></span><span id="srcName" class="hint"></span></div>
+              <div class="hint">Arraste as alças I / O na barra para marcar início e fim. Duplo clique na barra marca o quadro atual como início.</div>
+            </div>
+          </div>
+        </div>
+        <div id="transport">
+          <div class="transport-left">
+            <button class="btn icon" id="btnStop" title="Parar">■</button>
+            <button class="btn icon" id="btnPrev" title="Frame anterior (←)">◀|</button>
+            <button class="btn play" id="btnPlay" title="Reproduzir (Espaço)">▶</button>
+            <button class="btn icon" id="btnNext" title="Próximo frame (→)">|▶</button>
+            <button class="btn icon" id="btnLoop" title="Repetir">↻</button>
+            <div class="time-display"><span id="timeDisplay">00:00:00:00</span><span class="muted"> / </span><span id="durationDisplay">00:00:00:00</span></div>
+          </div>
+          <div class="transport-right">
+            <span id="previewStats" class="hint"></span>
+            <button class="btn icon" id="btnSafe" title="Guias">⊞</button>
+            <select id="qualitySelect" class="input compact" title="Qualidade do preview">
+              <option value="360p">360p</option>
+              <option value="480p">480p</option>
+              <option value="540p" selected>540p</option>
+              <option value="720p">720p</option>
+              <option value="1080p">1080p</option>
+            </select>
+            <span class="vol-wrap">🔊<input id="volumeSlider" type="range" min="0" max="1.5" step="0.01" value="1" /></span>
+            <button class="btn icon" id="btnFullscreen" title="Tela cheia">⛶</button>
+          </div>
+        </div>
+        <div id="vizWrap"><canvas id="vizCanvas"></canvas></div>
+      </section>
+
+      <aside id="rightPanel" class="panel">
+        <nav class="tabbar" id="rightTabs">
+          <button class="tab active" data-tab="props">Propriedades</button>
+          <button class="tab" data-tab="fx">Efeitos</button>
+          <button class="tab" data-tab="track" style="display:none" aria-hidden="true">Rastreio</button>
+        </nav>
+        <div class="panel-body" id="inspector"></div>
+      </aside>
+    </main>
+
+    <div id="timelineResizer" title="Arraste para redimensionar"></div>
+    <footer id="timelineArea">
+      <div id="timelineToolbar">
+        <div class="row gap">
+          <button class="btn icon active" id="btnSelect" title="Selecionar (V)">➤</button>
+          <button class="btn icon" id="btnRazor" title="Faca (C)">✂</button>
+          <span class="divider"></span>
+          <button class="btn icon" id="btnAddVideoTrack" title="Nova faixa de vídeo">＋V</button>
+          <button class="btn icon" id="btnAddAudioTrack" title="Nova faixa de áudio">＋A</button>
+          <button class="btn icon" id="btnAddEffectTrack" title="Nova faixa de efeitos">＋FX</button>
+          <button class="btn icon" id="btnAddLutTrack" title="Nova faixa LUT">＋LUT</button>
+          <span class="divider"></span>
+          <button class="btn icon" id="btnSplit" title="Dividir no playhead (S)">⧉</button>
+          <button class="btn icon" id="btnMarker" title="Marcador (M)">⚑</button>
+          <button class="btn icon danger" id="btnDelete" title="Excluir (Del)">🗑</button>
+        </div>
+        <div class="row gap">
+          <label class="toggle" title="Ímã de encaixe"><input type="checkbox" id="snapToggle" checked /><span>Ímã</span></label>
+          <span class="divider"></span>
+          <span class="hint">Zoom</span>
+          <input id="zoomRange" type="range" min="12" max="420" step="1" value="90" />
+          <button class="btn ghost" id="btnFit" title="Ajustar (F)">Ajustar</button>
+          <span id="timelineInfo" class="hint"></span>
+        </div>
+      </div>
+      <div id="timelineScroll">
+        <div id="timelineInner">
+          <div id="rulerRow">
+            <div class="thead ruler-head">Timeline</div>
+            <canvas id="rulerCanvas"></canvas>
+          </div>
+          <div id="trackList"></div>
+          <div id="playhead"><div class="playhead-handle"></div></div>
+          <div id="snapLine"></div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <div id="toasts"></div>
+  <div id="modalRoot"></div>
+  <div id="contextMenu" class="context-menu hidden"></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

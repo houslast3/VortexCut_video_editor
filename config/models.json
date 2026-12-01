@@ -1,0 +1,49 @@
+{
+  "version": 2,
+  "face": {
+    "numFaces": 8,
+    "numHands": 2,
+    "delegate": "GPU",
+    "catalogFps": 15,
+    "maxCatalogFrames": 4800,
+    "outputTransformationMatrix": true,
+    "minFaceDetectionConfidence": 0.4,
+    "minFacePresenceConfidence": 0.3,
+    "minTrackingConfidence": 0.3
+  },
+  "pose": {
+    "delegate": "GPU",
+    "numPoses": 2,
+    "minDetectionConfidence": 0.5,
+    "minTrackingConfidence": 0.5
+  },
+  "segmentation": {
+    "model": "selfie",
+    "feather": 6,
+    "smooth": 2,
+    "minArea": 0.0015,
+    "expand": 0,
+    "maskFps": 15,
+    "threshold": 0.5
+  },
+  "selfie": {
+    "threshold": 0.5,
+    "feather": 6,
+    "blur": 14,
+    "delegate": "GPU"
+  },
+  "jeeliz": {
+    "enabled": true,
+    "nnPath": "vendor/jeeliz/NN_DEFAULT.json",
+    "stabilization": {
+      "threshold": 0.2,
+      "start": false,
+      "duration": 600,
+      "deadzone": 0.001,
+      "faceFilter": 0.6
+    }
+  },
+  "catalog": {
+    "facesFps": 15
+  }
+}

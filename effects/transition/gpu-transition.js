@@ -1,0 +1,28 @@
+export default {
+  id: 'gpu-transition',
+  name: 'Transição GPU',
+  category: 'transition',
+  icon: '🔀',
+  description: '11 estilos WebGL para misturar dois vídeos na junção, com progresso automático.',
+  gpu: 'transition',
+  gpuAutoProgress: true,
+  defaultDuration: 1.2,
+  preview: 'wipe',
+  params: [
+    { key: 'kind', label: 'Tipo', type: 'select', default: 0, options: [
+      { value: 0, label: 'Varredura →' },
+      { value: 1, label: 'Varredura ←' },
+      { value: 2, label: 'Íris circular' },
+      { value: 3, label: 'Cortina' },
+      { value: 4, label: 'Dissolver' },
+      { value: 5, label: 'Diamante' },
+      { value: 6, label: 'Diagonal' },
+      { value: 7, label: 'Persiana' },
+      { value: 8, label: 'Mosaico' },
+      { value: 9, label: 'Relógio' },
+      { value: 10, label: 'Onda' },
+    ] },
+    { key: 'progress', label: 'Progresso', min: 0, max: 1, step: 0.005, default: 0.5 },
+    { key: 'softness', label: 'Suavidade', min: 0.005, max: 0.45, step: 0.005, default: 0.08 },
+  ],
+};

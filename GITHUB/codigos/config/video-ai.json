@@ -1,0 +1,96 @@
+{
+  "provider": "comfyui",
+  "engine": "ltx-video",
+  "comfyUrl": "http://127.0.0.1:8188",
+  "comfyPath": "",
+  "model": "ltx-video-13b-0.9.8-distilled-fp8",
+  "variant": "quality",
+  "variants": {
+    "quality": {
+      "label": "Qualidade — LTX-Video 13B 0.9.8 (fp8, destilado)",
+      "model": "ltx-video-13b-0.9.8-distilled-fp8",
+      "note": "15,7 GB. 10× mais parâmetros que o 2B: rosto, mãos e movimento bem menos deformados. Em 8 GB de VRAM rode o ComfyUI com --lowvram; cada clipe curto leva alguns minutos.",
+      "steps": 8,
+      "cfg": 1,
+      "timeoutSec": 2400,
+      "checkpoint": {
+        "file": "ltxv-13b-0.9.8-distilled-fp8.safetensors",
+        "dir": "checkpoints",
+        "url": "https://huggingface.co/Lightricks/LTX-Video/resolve/main/ltxv-13b-0.9.8-distilled-fp8.safetensors",
+        "size": 15700000000
+      }
+    },
+    "fast": {
+      "label": "Rápido — LTX-Video 2B 0.9.6 (destilado)",
+      "model": "ltx-video-2b-distilled",
+      "note": "6,3 GB. Gera em ~30 s, com qualidade menor (o modelo antigo).",
+      "steps": 8,
+      "cfg": 1,
+      "timeoutSec": 900,
+      "checkpoint": {
+        "file": "ltxv-2b-0.9.6-distilled-04-25.safetensors",
+        "dir": "checkpoints",
+        "url": "https://huggingface.co/Lightricks/LTX-Video/resolve/main/ltxv-2b-0.9.6-distilled-04-25.safetensors",
+        "size": 6340744028
+      }
+    }
+  },
+  "width": 768,
+  "height": 448,
+  "fps": 24,
+  "steps": 8,
+  "cfg": 1,
+  "sampler": "euler",
+  "scheduler": "simple",
+  "seed": -1,
+  "strength": 1,
+  "negative": "blurry, low quality, distorted face, deformed, extra limbs, duplicate person, text, watermark, subtitles, jpeg artifacts",
+  "timeoutSec": 2400,
+  "pollMs": 1500,
+  "lowVram": true,
+  "autoStart": true,
+  "maxConcurrent": 1,
+  "audio": {
+    "enabled": true,
+    "label": "Gerar áudio junto (efeitos sonoros sincronizados)",
+    "note": "O som é criado a partir das imagens do próprio vídeo (passos, vento, impacto, ambiente) com o MMAudio, já sincronizado e dentro do MP4. ~4,5 GB de modelos e alguns segundos extras por clipe.",
+    "steps": 25,
+    "cfg": 4.5,
+    "gainDb": 18,
+    "negative": "music, subtitles, speech",
+    "files": [
+      {
+        "file": "mmaudio_large_44k_v2_fp16.safetensors",
+        "dir": "mmaudio",
+        "size": 2410000000,
+        "url": "https://huggingface.co/Kijai/MMAudio_safetensors/resolve/main/mmaudio_large_44k_v2_fp16.safetensors"
+      },
+      {
+        "file": "mmaudio_synchformer_fp16.safetensors",
+        "dir": "mmaudio",
+        "size": 1050000000,
+        "url": "https://huggingface.co/Kijai/MMAudio_safetensors/resolve/main/mmaudio_synchformer_fp16.safetensors"
+      },
+      {
+        "file": "mmaudio_vae_44k_fp16.safetensors",
+        "dir": "mmaudio",
+        "size": 330000000,
+        "url": "https://huggingface.co/Kijai/MMAudio_safetensors/resolve/main/mmaudio_vae_44k_fp16.safetensors"
+      },
+      {
+        "file": "apple_DFN5B-CLIP-ViT-H-14-384_fp16.safetensors",
+        "dir": "mmaudio",
+        "size": 950000000,
+        "url": "https://huggingface.co/Kijai/MMAudio_safetensors/resolve/main/apple_DFN5B-CLIP-ViT-H-14-384_fp16.safetensors"
+      }
+    ]
+  },
+  "models": {
+    "textEncoder": {
+      "file": "t5xxl_fp8_e4m3fn_scaled.safetensors",
+      "dir": "text_encoders",
+      "url": "https://huggingface.co/Comfy-Org/mochi_preview_repackaged/resolve/main/split_files/text_encoders/t5xxl_fp8_e4m3fn_scaled.safetensors",
+      "size": 4893000000
+    }
+  }
+}
