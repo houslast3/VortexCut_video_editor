@@ -1,166 +1,357 @@
 # VortexCut Studio
 
-Editor de vídeo **nativo para Windows** (Electron), modular, com timeline multicamada,
-composição em tempo real, efeitos 3D com MediaPipe + Jeeliz, efeitos criados por IA e export MP4 via FFmpeg.
+Editor de vídeo nativo para Windows, feito com Electron, JavaScript e Canvas. Organize
+clipes em várias faixas, componha efeitos em tempo real e exporte MP4 pelo motor do
+editor ou pelo caminho rápido do FFmpeg.
 
-## Recursos
+> **Download:** [Baixar VortexCut portátil](https://drive.google.com/COLE_AQUI_O_LINK_DO_EXECUTAVEL)  
+> Troque o endereço acima pelo link compartilhado do Google Drive antes de publicar.
+> O executável portátil gerado pelo build fica em `dist/VortexCut-<versão>-portable.exe`.
 
-- **Timeline**: faixas de vídeo, áudio, efeitos (FX) e LUT; clipes com mover, aparar, dividir,
-  duplicar, copiar/colar, undo/redo, marcadores, snapping fraco (magnético) e sem sobreposição.
-  Seleção múltipla com Shift/Ctrl+clique ou **retângulo de seleção** (excluir/copiar/duplicar em
-  lote). Durante o arraste o clipe acompanha o mouse e um **fantasma** mostra a posição exata.
-  Cada clipe de vídeo mostra uma **tira de quadros** (filmstrip) para se localizar, e cada áudio
-  desenha a **waveform completa do trecho usado**. A roda do mouse dá **zoom** na timeline.
-  Nos clipes de áudio a **curva de volume** é editada direto na timeline: clique/arraste a linha
-  amarela para criar pontos e animar o volume; Alt+clique (ou botão direito) remove um ponto.
-- **Keyframes em tudo**: qualquer parâmetro numérico (posição X/Y, escala/zoom, rotação,
-  opacidade, volume, EQ, brilho/contraste/saturação/matiz e parâmetros de efeitos) tem botões
-  **◆** (criar/remover keyframe no playhead) e **×** (limpar a animação do parâmetro).
-- **Propriedades**: cor e luz (brilho, contraste, saturação, matiz), transformação com
-  **arrastar o vídeo/texto/foto direto no monitor**, mesclagem, volume, EQ de 3 bandas por clipe,
-  **desvincular áudio do vídeo** e reversão.
-- **Preview em tempo real**: composição Canvas 2D acelerada, com opacidade, mesclagem (multiplicar,
-  adicionar, tela, overlay…), fades, transformações, qualidade ajustável/automática e visualizador
-  de áudio. O desenho é limitado ao FPS do projeto para poupar GPU/CPU.
-- **Overlays**: PNG transparente, GIF, vídeos adicionais em camadas superiores com blend modes.
-- **Efeitos modulares**: `effects/<categoria>/*.js` com parâmetros viram sliders ao vivo,
-  “Definir padrão” / “Restaurar padrão”, modulação por áudio (batida/graves/agudos) e
-  sons embutidos com slider de atraso.
-- **Criação por IA**: janela “Criar efeito” com prompt pronto, validação e salvamento em
-  `%APPDATA%/VortexCut/effects`. Docs completas em [`docs/EFFECT_API.md`](docs/EFFECT_API.md).
-- **Detecção automática (sem configurar nada)**: ao entrar na timeline, cada vídeo é catalogado
-  sozinho em segundo plano (rostos) e o resultado fica salvo no projeto. Efeitos de rosto usam os
-  **478 landmarks do MediaPipe** (olhos, boca, contorno) e a **pose 3D da cabeça** (Jeeliz, com a
-  matriz 3D do MediaPipe como reserva) para warps realistas, com **borda suavizada**. As
-  Propriedades têm **Deslocar X/Y/Escala da área** para compensar a detecção.
-- **Filtros por região e condição (estilo TikTok)**: qualquer efeito pode ser limitado a
-  **rosto, pele, boca, olhos, sobrancelhas, cabelo, cabeça, corpo ou roupas** (máscara automática
-  dos landmarks/segmentação) e ativado por gatilhos como **boca aberta, sorriso, piscada, olhos
-  abertos, direção da cabeça, mão/pessoa visível**, com limiar, inversão e *hold*.
-  Cada rosto carrega `env.rect.features.head3d` (yaw/pitch/roll), então o filtro acompanha o giro
-  da cabeça. Há também **Script do filtro** (Canvas 2D) por efeito, com `env.features`/`env.metrics`.
-- **Rastreio MediaPipe + Jeeliz** (sem YOLO): rosto (478 landmarks), mãos, pose (33 pontos) e pele,
-  tudo ao vivo no elemento de vídeo. O **ImageSegmenter selfie** do MediaPipe separa pessoa e fundo
-  em cada quadro, com máscara alfa real e **borda suavizada** — é o recorte de fundo usado pelas
-  Propriedades (manter a pessoa ou remover a pessoa). O **Jeeliz** fornece a rotação 3D da cabeça
-  usada pelos efeitos de warp. Efeitos de vídeo podem ter **som embutido** (`assets/sfx`), alinhado
-  pelo slider “Som em (s)”.
-- **Efeitos de áudio na timeline**: arraste um efeito de áudio como um clipe de FX; ele vale como
-  camada e afeta todo o áudio abaixo dele (vídeo e trilha), com o mesmo comportamento dos efeitos
-  de vídeo.
-- **Mídia**: importação de vídeo/imagem/GIF/áudio, biblioteca usada/não usada, monitor de
-  origem com marcação in/out e arraste apenas do intervalo marcado. Os marcadores **I/O** ficam
-  direto na barra de scrubbing (monitor de origem e prévia ao passar o mouse), funcionam para
-  vídeo, áudio, GIF e imagem, e o intervalo fica salvo por mídia (o botão **＋** e o arraste usam
-  o trecho marcado, não o arquivo inteiro).
-- **Menus e salvamento**: menu nativo Arquivo/Editar/Reprodução/Exibir/Ajuda com Novo, Abrir,
-  Abrir recente, Abrir último projeto, Salvar, Salvar como, Exportar e Gravar. Salvamento
-  automático configurável em Configurações → Projeto (padrão: 60 s).
-- **Busca online**: Pexels (vídeos/fotos), Freesound (áudios) e GIPHY (GIFs com cache/prefetch).
-  Prévia em hover após 1s com play/pause/seek e liberação de memória ao sair.
-- **Gravação** de tela (com áudio do sistema) ou webcam, indo direto para a timeline.
-- **Export MP4 em paralelo** (padrão): a timeline é dividida em N faixas de quadros e cada faixa
-  roda num **processo próprio** (compositor + efeitos + textos + partículas + warps + rastreador
-  pelo catálogo salvo), codifica H.264 com WebCodecs e o áudio sai de um **OfflineAudioContext**.
-  No fim o **FFmpeg emenda as partes** (concat) e muxa o MP4 **sem recodificar o vídeo**. Nada é
-  gravado da tela e nada roda em tempo real. Também há o modo de **1 processo** (mesmo motor) e o
-  **FFmpeg nativo** (cortes/texto/cor/LUT, o mais rápido).
+## Capturas do aplicativo
+
+As imagens abaixo foram capturadas no VortexCut rodando no Windows. A edição mostra
+material de demonstração e os controles usados no fluxo descrito neste guia.
+
+### Área de edição
+
+Biblioteca e efeitos à esquerda, monitor no centro, propriedades à direita e timeline
+multifaixa na parte inferior. A barra superior reúne projeto, desfazer/refazer,
+gravação, vídeo por IA, exportação, configurações e ajuda.
+
+![Área principal do VortexCut](screenshots/editor.png)
+
+### Transições
+
+A categoria **Efeitos → Transições** traz miniaturas animadas em CSS e cartões que podem
+ser arrastados até a junção de dois vídeos conectados na mesma faixa. Ao chegar perto
+do corte, a timeline destaca o ponto de soltura e desenha uma prévia da duração.
+Clicar no marcador abre o inspector para trocar o estilo, ajustar a duração ou editar
+os parâmetros. O marcador cresce e diminui junto com a duração.
+
+![Biblioteca de transições](screenshots/transicoes.png)
+
+O marcador aparece sobre a junção real; ao selecioná-lo, o inspector permite editar
+estilo, duração e parâmetros sem transformar a transição em um clipe FX separado.
+
+![Transição aplicada e controles do corte](screenshots/transicao-corte.png)
+
+### Biblioteca de efeitos e LUTs
+
+Os painéis organizam efeitos de vídeo e looks de cor. As miniaturas de transição
+mostram o estilo visual disponível para arraste na timeline.
+
+![Biblioteca de efeitos de vídeo](screenshots/efeitos.png)
+
+![Biblioteca de LUTs](screenshots/lut.png)
+
+### Qualidade do preview
+
+Em **Configurações → Preview**, escolha a resolução, a qualidade durante a reprodução,
+o ajuste automático e o uso de proxies.
+
+![Opções de qualidade do preview](screenshots/preview-config.png)
+
+### Renderização
+
+O modal de exportação compara renderização Web em paralelo, Web em um processo e o
+caminho nativo FFmpeg; também mostra incompatibilidades que exigem o compositor.
+
+![Opções de renderização e exportação](screenshots/renderizacao.png)
+
+### Geração de vídeo com IA
+
+O painel configura prompt, modelo, duração, estilo, resolução, passos, fidelidade ao
+frame, semente e geração opcional de áudio sincronizado.
+
+![Janela de vídeo com IA](screenshots/video-ia.png)
+
+### Endereço do ComfyUI
+
+Configure o endpoint local ou da rede privada, a pasta desta instalação e o início
+automático local. O diálogo explica o bind de rede e alerta para não expor o serviço
+à internet.
+
+![Configuração do ComfyUI](screenshots/comfy-config.png)
+
+### Ajuda, atalhos e camadas
+
+A janela de ajuda reúne atalhos e instruções de uso para camadas, rastreio, IA e áudio.
+
+![Ajuda e atalhos](screenshots/ajuda-atalhos.png)
+
+### Projeto e vídeos de demonstração
+
+O projeto editável [showcase.vcut](showcase.vcut) usa os clipes originais abaixo,
+com textos, look de cor, efeito de vídeo e transições. O [showreel em MP4](media/demo/vortexcut-showreel.mp4)
+é uma montagem de divulgação preparada com FFmpeg para facilitar a visualização e o
+download pelo GitHub; use o projeto `.vcut` para experimentar a composição no editor.
+
+Os três fundos foram gerados localmente para este showcase; não dependem de vídeos de
+terceiros ou de licenças externas:
+
+- [Aurora](media/demo/aurora-loop.mp4)
+- [Amber motion](media/demo/amber-motion.mp4)
+- [Prism orbit](media/demo/prism-orbit.mp4)
+
+### Códigos para copiar e executar
+
+A pasta [codigos](codigos/) agora contém uma cópia do **código-fonte completo do
+editor** — Electron, renderer, efeitos, assets, configurações, testes e arquivos npm.
+O [guia da cópia](codigos/README.md) explica como baixar dependências com `npm ci`,
+executar e compilar. Exemplos JavaScript e o gerador Python opcional ficam em
+[codigos/exemplos](codigos/exemplos/).
+
+## O que o editor oferece
+
+### Projeto, mídia e monitor
+
+- Importação de vídeo, imagem, GIF e áudio.
+- Biblioteca com pesquisa, filtros por tipo/uso, seleção em lote, silenciar, excluir e
+  limpeza de cache não usado.
+- Busca opcional de vídeos e fotos no Pexels, sons no Freesound e GIFs no GIPHY.
+- Monitor de origem com marcação **I/O** e inclusão ou arraste somente do intervalo
+  selecionado.
+- Gravação de tela com áudio do sistema ou webcam, diretamente para a biblioteca.
+- Projetos com resolução, FPS, faixas, marcadores, salvamento automático e arquivos
+  `.vcut`.
+
+### Timeline e edição
+
+- Faixas independentes de vídeo, áudio, FX e LUT; camadas de vídeo são compostas de
+  baixo para cima.
+- Arrastar, mover, aparar, dividir, duplicar, copiar/colar e desfazer/refazer.
+- Seleção múltipla com Shift/Ctrl+clique ou seleção por retângulo.
+- Encaixe magnético opcional, marcadores, zoom e ajuste à timeline.
+- Filmstrip nos vídeos e waveform no áudio.
+- Curva de volume editável no próprio clipe de áudio.
+- Animação por keyframes de transformação, opacidade, volume, cor e parâmetros de
+  efeitos.
+- Clipes de vídeo e texto podem ser transformados diretamente no monitor.
+
+### Monitor, propriedades e composição
+
+- Preview Canvas 2D em tempo real, com qualidade configurável e ajuste automático para
+  manter a reprodução fluida.
+- Posição, escala, rotação, espelhamento, opacidade, modos de mesclagem, fades e ajustes
+  de brilho, contraste, saturação e matiz.
+- EQ de três bandas e volume por clipe, com possibilidade de desvincular o áudio do
+  vídeo.
+- Sobreposições de PNG transparente, GIF, imagem e vídeo em faixas superiores.
+- Guias de enquadramento, tela cheia e visualizador de áudio.
+
+### Efeitos, LUTs e transições
+
+Os efeitos são módulos JavaScript organizados em `effects/<categoria>/`. Os controles
+de cada módulo aparecem no inspector, e os efeitos do usuário podem ser criados pela
+janela **Efeitos → Criar**.
+
+- **Vídeo:** distorções, partículas, efeitos de rosto, memes e efeitos criados pelo
+  usuário.
+- **Áudio:** reverb, echo, filtros, distorção, bitcrush, pitch, tremolo, stereo widening
+  e outros processadores WebAudio.
+- **Texto:** templates com animações de entrada/saída, estilos 3D, partículas, neon e
+  áudio sincronizado.
+- **LUT:** looks de cor como noir, vintage, dreamy, cyberpunk e teal-orange.
+- **Rastreio:** filtros por rosto, pele, olhos, boca, cabelo, corpo e roupas; condições
+  como sorriso, piscada, boca aberta e direção da cabeça.
+- **Transições:** varreduras horizontais, círculo/íris, cortina, dissolução, diamante,
+  diagonal, persiana, mosaico, relógio radial e onda.
+
+As transições de exemplo incluem **Íris de Cinema, Corte Diagonal, Persiana Neon,
+Mosaico Digital, Ponteiro Radial e Onda de Luz**, além de um seletor com 11 estilos.
+O compositor prepara os dois quadros do corte e mistura as imagens com máscaras
+WebGL2, preservando transparência. Se WebGL2 estiver indisponível, usa uma mistura
+Canvas 2D. O progresso acompanha a duração automaticamente; o inspector também
+permite fixar um progresso manual.
+
+Transições são ligadas ao vídeo entrante, não ocupam uma faixa FX. Se os clipes forem
+movidos e deixarem de formar o mesmo corte, o editor remove a transição e informa o
+usuário. Para criar um efeito, uma transição ou um estilo de texto em JavaScript,
+consulte [docs/EFFECT_API.md](../docs/EFFECT_API.md), que inclui assinaturas e exemplos
+funcionais.
+
+Consulte [docs/EFFECT_API.md](../docs/EFFECT_API.md) para a API dos módulos e exemplos.
+
+### Detecção e rastreio por IA
+
+- **MediaPipe Face Landmarker:** até 8 rostos e 478 landmarks faciais; o catálogo
+  automático por vídeo é reutilizado na reprodução e na exportação.
+- **MediaPipe Hand Landmarker:** detecção de mãos.
+- **MediaPipe Pose Landmarker:** pontos de pose e ancoragem de mídia a partes do corpo.
+- **MediaPipe Image Segmenter (selfie):** máscara por quadro para manter a pessoa ou
+  remover o fundo, com borda suavizada.
+- **Jeeliz FaceFilter:** orientação 3D da cabeça; a matriz facial do MediaPipe é uma
+  alternativa.
+
+Os modelos MediaPipe são baixados para a pasta de modelos do usuário quando necessários.
+O Jeeliz e sua rede neural são distribuídos em `assets/vendor/jeeliz`. O rastreio usa
+delegação de GPU quando disponível; a disponibilidade depende do dispositivo e do
+runtime.
+
+### Geração local de vídeo por IA
+
+O botão **IA Vídeo** gera um trecho a partir do frame no playhead usando **ComfyUI
+local** e a família **LTX-Video**. O app envia o trabalho ao ComfyUI da máquina,
+acompanha a fila e importa o vídeo gerado para a biblioteca. Não é uma geração hospedada
+no VortexCut.
+
+- **Qualidade (padrão):** LTX-Video 13B 0.9.8 destilado FP8, checkpoint de cerca de
+  15,7 GB.
+- **Rápido:** LTX-Video 2B destilado, checkpoint de cerca de 6,3 GB.
+- **Áudio opcional:** MMAudio gera efeitos sonoros sincronizados a partir do vídeo;
+  seus modelos ocupam aproximadamente 4,7 GB adicionais.
+- O modelo T5 usado pelo fluxo também é obtido pelo ComfyUI.
+- Prompt positivo/negativo, duração, estilo, resolução, fidelidade ao frame, passos e
+  semente podem ser ajustados na janela.
+
+É necessário instalar o ComfyUI e ter os nós/modelos compatíveis. Em **IA Vídeo →
+Conectar ComfyUI**, configure o endereço do servidor e, opcionalmente, a pasta local.
+No mesmo computador, use `http://127.0.0.1:8188`; para uma máquina na rede, informe o
+IP real, por exemplo `http://192.168.1.25:8188`. Para aceitar conexões LAN, inicie o
+ComfyUI com `python main.py --listen 0.0.0.0 --port 8188` e permita a porta apenas na
+rede local pelo firewall. O endereço `0.0.0.0` é de escuta, não deve ser usado como
+destino. **Não exponha o ComfyUI diretamente à internet.**
+
+O caminho de modelos configura a instalação desta máquina. Se o servidor for remoto,
+instale os modelos e os nós diretamente no computador do ComfyUI; o VortexCut só
+consegue testar a conexão, não inspecionar os arquivos remotos. O início automático
+vale apenas para um endereço local. Espaço em disco, VRAM e tempo de geração dependem
+da variante e do hardware; o perfil 13B pode exigir o modo de pouca VRAM.
+
+### Exportação e processamento
+
+O render fiel divide a timeline em intervalos de quadros. Cada processo oculto do
+Electron renderiza sua parte com o mesmo compositor JavaScript, processa o áudio em
+`OfflineAudioContext` e codifica vídeo H.264 com WebCodecs. No Windows, os efeitos
+WebGL2 podem usar a GPU por ANGLE/Direct3D quando o driver oferece aceleração.
+Finalmente, o FFmpeg concatena as partes e muxa o áudio sem recodificar o vídeo.
+
+Esse particionamento distribui **faixas de quadros entre processos**; não significa que
+todo efeito ou modelo seja executado na GPU. Canvas 2D, WebGL, WebCodecs e IA usam
+caminhos de hardware diferentes, conforme o driver, o codec e a configuração. Se WebGL2
+ou o encoder H.264 não estiver disponível, alguns recursos podem usar outro caminho ou
+ficar indisponíveis.
+
+Há também o modo rápido nativo do FFmpeg para operações que ele reproduz diretamente
+(cortes, texto, cor, efeitos compatíveis e LUTs embutidas). Quando um efeito não tem
+equivalente no grafo FFmpeg — incluindo as novas transições WebGL — o modo automático
+usa o render fiel do editor.
+
+## Menus e controles
+
+- **Arquivo:** novo, abrir, abrir recente/último projeto, salvar, salvar como, exportar
+  e gravar.
+- **Editar:** desfazer/refazer e operações de edição da seleção.
+- **Reprodução:** play/pause, parar, alternar os monitores de programa/origem e ir ao
+  início ou fim da timeline.
+- **Exibir:** configurações, tela cheia, ferramentas de desenvolvedor e recarregar a
+  interface.
+- **Ajuda:** atalhos e instruções do fluxo de edição.
+- **Barra superior:** Novo, Abrir, Salvar, Desfazer/Refazer, IA Vídeo, Gravar, Exportar,
+  Configurações e Ajuda.
+- **Configurações:** APIs de busca, qualidade do preview, opções de exportação,
+  salvamento automático, pastas e versões.
+
+### Atalhos principais
+
+| Tecla | Ação |
+| --- | --- |
+| `Espaço` | Reproduzir/pausar |
+| `←` / `→` | Quadro anterior/próximo |
+| `Shift + ←` / `Shift + →` | Voltar/avançar 1 segundo |
+| `S` | Dividir no playhead |
+| `V` / `C` | Seleção / faca |
+| `F` | Ajustar zoom da timeline |
+| `M` | Adicionar marcador |
+| `Delete` | Excluir seleção |
+| `Ctrl + C/X/V` | Copiar/recortar/colar |
+| `Ctrl + D` | Duplicar |
+| `Ctrl + Z/Y` | Desfazer/refazer |
+| `Ctrl + S` | Salvar |
+| `Ctrl + E` | Exportar |
+| `I` / `O` | Marcar início/fim no monitor de origem |
+| `R` | Gravar |
+| `?` | Abrir ajuda |
+| Roda / `Ctrl + roda` / `Shift + roda` | Rolar / zoom / rolagem horizontal |
 
 ## Requisitos
 
-- Windows 10/11 (64-bit)
-- Node.js 20+ (para rodar/compilar)
-- Internet apenas na primeira execução de cada detector MediaPipe (rosto/mão/pose/selfie), que é
-  baixado para a pasta de modelos do usuário. O Jeeliz já vem em `assets/vendor/jeeliz`.
+- Windows 10 ou 11, 64 bits.
+- Node.js 20 ou superior para executar a partir do código e compilar.
+- Conexão com a internet para baixar modelos de detecção na primeira utilização e para
+  a busca online. O uso local do editor não exige essas buscas.
+- ComfyUI e modelos compatíveis instalados para geração de vídeo por IA.
 
-## Rodar
+## Executar e compilar
+
+### Executar o código-fonte
 
 ```bat
-run.bat
-```
-
-ou
-
-```bash
 npm install
 npm start
 ```
 
-## Compilar (.exe portátil)
+Também é possível iniciar com `run.bat`.
+
+### Gerar o executável portátil
 
 ```bat
 build.bat
 ```
 
-Gera `dist/VortexCut-<versão>-portable.exe` com electron-builder. Para pular testes:
-`build.bat --skip-tests`. Também disponível: `npm run dist` / `npm run dist:dir`
-(este último gera a pasta `dist/win-unpacked`, usada pelo smoke test do pacote).
+O script verifica a sintaxe, executa `npm test` e chama o `electron-builder`. Para
+compilar sem os testes modulares:
 
-## Testes
-
-```bash
-npm run check   # sintaxe de todos os arquivos
-npm test        # módulos: efeitos, sons, FFmpeg, ffprobe, configs, render paralelo
-node scripts/smoke-parallel.mjs   # Electron real: render em 2 partes → MP4 final
-node scripts/smoke-videoai.mjs    # IA de vídeo: fila → ComfyUI → download → mídia
-npm run test:ui # integração real: Electron + Playwright (userData temporário)
-npm run test:effects # renderiza cada efeito/texto num quadro sintético
-
-# verificações opcionais (rede / build):
-npm run test:api      # chaves Pexels, Freesound e GIPHY
-node tests/tracking.mjs        # MediaPipe: baixa modelos e roda rosto/mão
-node tests/packaged-smoke.mjs  # valida o .exe em dist/win-unpacked
+```bat
+build.bat --skip-tests
 ```
 
-O teste de UI usa um diretório de usuário isolado (`VCUT_USERDATA`), importa MP4/PNG/WAV gerados
-pelo FFmpeg, exercita timeline (dividir/undo/redo/colar/duplicar/arrastar entre faixas), reprodução
-com áudio e efeito embutido, marcação in/out, export MP4, overlays, texto animado, faixa de áudio,
-criação de efeito por código, catálogo automático de rostos por vídeo, detecção com MediaPipe
-(landmarks, regiões, gatilhos e scripts), warps 3D com borda suave, efeitos de vídeo/áudio/texto,
-rolagem estável e Ctrl+roda
-vertical, arraste da biblioteca com intervalo marcado, marcadores
-I/O na prévia, menu nativo, autosave configurável, layout sem deslocar o player, preview sem tela
-preta, keyframes pela interface, zoom com a roda e persistência após recarregar. São 27 verificações.
+Com as dependências já instaladas, os comandos equivalentes são:
 
-## Estrutura
-
-```
-electron/
-  main.js            boot, IPC, janela, servidor local
-  preload.js         bridge seguro (window.api)
-  lib/               paths, settings, http (Range), project, providers, export, ffmpeg, effects, model-config
-renderer/
-  index.html, css/app.css
-  js/main.js         bootstrap, atalhos, clipboard, drag&drop
-  js/state.js        estado, histórico, helpers de clipe
-  js/core/           util, bus
-  js/engine/         effects, mediapool, audio (WebAudio), compositor, tracking, player
-  js/ui/             timeline, transport, toolbar, library, search, inspector, painéis e modais
-effects/             efeitos embutidos (video, audio, text, lut)
-assets/models/       modelos MediaPipe baixados na 1ª execução
-assets/vendor/jeeliz/ Jeeliz FaceFilter + NN_DEFAULT.json
-assets/sfx/          sons embutidos (explosion, fire-crackle, …)
-tests/               testes de módulos e integração
-scripts/             verificação de sintaxe
+```bat
+npm run dist
+npm run dist:dir
 ```
 
-## Atalhos principais
+`dist` produz o executável portátil; `dist:dir` produz a pasta de aplicação
+descompactada. Os resultados ficam em `dist/`.
 
-`Espaço` play/pause · `←/→` frame · `Shift+←/→` 1s · `S` dividir · `V` seleção ·
-`C` faca · `F` fit · `M` marcador · `Del` excluir · `Ctrl+C/X/V` copiar/colar ·
-`Ctrl+D` duplicar · `Ctrl+Z/Y` undo/redo · `Ctrl+S` salvar · `Ctrl+E` exportar ·
-`I/O` marcar in/out · `R` gravar · `?` ajuda. Roda do mouse = zoom na timeline; Shift+roda =
-rolagem horizontal; Shift/Ctrl+clique ou arrastar na timeline = selecionar vários clipes.
+### Testes
 
-## Chaves de API
+```bat
+npm run check
+npm test
+```
 
-Já vêm preenchidas em Configurações → APIs (Pexels, Freesound, GIPHY). Elas são salvas apenas
-em `%APPDATA%/VortexCut/settings.json`. Se uma chave expirar, troque na mesma tela.
+`npm run check` verifica a sintaxe do renderer e dos efeitos. `npm test` executa os
+testes de módulos, render offline, integração FFmpeg e render paralelo.
 
-## Observações
+## Estrutura do repositório
 
-- Os modelos MediaPipe (rosto, mão, pose e selfie) ficam na pasta de modelos do usuário e são
-  baixados automaticamente na primeira execução de cada detector. O Jeeliz é local.
-- O modo “FFmpeg + todos os efeitos” reproduz a timeline uma vez na resolução do projeto. Se o
-  WebCodecs/H.264 não estiver disponível, ele cai automaticamente para o render fiel (WebM → MP4).
-- A pasta de projetos padrão é `Vídeos/VortexCut Projects`.
+```text
+electron/                 Inicialização, IPC seguro e serviços nativos
+electron/lib/              Projeto, caminhos, FFmpeg, exportação e vídeo por IA
+renderer/index.html        Interface do editor
+renderer/css/app.css       Estilos e miniaturas CSS das transições
+renderer/js/engine/        Compositor, áudio, rastreio, preview e render offline
+renderer/js/ui/            Timeline, biblioteca, inspector, painéis e modais
+effects/video/             Efeitos visuais
+effects/audio/             Efeitos WebAudio
+effects/text/              Títulos e templates
+effects/lut/                Looks de cor
+effects/transition/        Transições por shader WebGL
+assets/models/              Modelos baixados na primeira análise
+assets/vendor/jeeliz/        Jeeliz e rede neural incluída
+assets/sfx/                 Sons embutidos nos efeitos
+config/                     Configuração dos modelos e geração de vídeo
+docs/EFFECT_API.md           Contrato para criar efeitos próprios
+tests/                      Testes modulares e mídias de teste
+build.bat                    Build portátil para Windows
+run.bat                      Inicialização rápida
+```
+
+## Licença
+
+O campo `license` de [package.json](../package.json) declara MIT. Confira também as
+licenças individuais de dependências, modelos e assets antes de redistribuí-los.
